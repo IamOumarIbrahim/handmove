@@ -8,6 +8,8 @@
 ![Language](https://img.shields.io/badge/Python-3.10%2B-black)
 ![License](https://img.shields.io/badge/License-MIT-black)
 
+<img src="assets/hero.svg" alt="handmove overview" width="800">
+
 </div>
 
 ## What it does
