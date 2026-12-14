@@ -1,75 +1,92 @@
-# HANDMOVE — uHand UNO Controller
+<div align="center">
 
-Python desktop controls for the Hiwonder uHand UNO robotic hand. The default connection is the hand's installed Bluetooth LE module, so the PC can control the same Bluetooth app interface as Wonderbot without turning the shield knobs or adding wires.
+# HANDMOVE
 
-## Bluetooth control
+**Cross-platform desktop and terminal controller for the Hiwonder uHand UNO robotic hand over Bluetooth LE and serial UART.**
 
-The app scans for the saved `Hiwonder` device, connects to its BLE UART GATT service (`FFF0`) and writes characteristic (`FFE1`), then sends the manufacturer's app commands:
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-black)
+![Language](https://img.shields.io/badge/Python-3.10%2B-black)
+![License](https://img.shields.io/badge/License-MIT-black)
 
-| Channel | Command |
-| --- | --- |
-| Thumb | `A<angle>$` |
-| Index | `B<angle>$` |
-| Middle | `C<angle>$` |
-| Ring | `D<angle>$` |
-| Pinky | `E<angle>$` |
-| Wrist / base | `F<angle>$` |
+</div>
 
-Angles range from 0 to 180 degrees. The app sends channel changes directly and sends all six values for a grouped pose. The device enters app-control mode when it receives these commands. Bluetooth angle readback is not part of the documented app protocol, so the GUI's angle display reflects the requested positions.
+## What it does
 
-Connection defaults are saved in `settings.json`: Bluetooth LE, Hiwonder device identity, GATT service and characteristic UUIDs, and the app command format. The desktop app also saves a newly selected Hiwonder GATT connection after it connects successfully.
+- **Wireless Bluetooth control:** Scans and connects to the Hiwonder Bluetooth Low Energy (BLE) generic attribute (GATT) service without extra wiring.
+- **Interactive 3D visualization:** Displays an OpenGL hand model that mirrors joint angles in real time with easing and camera controls.
+- **Dual desktop interfaces:** Provides both an interactive graphical user interface (GUI) and a menu-driven terminal interface.
+- **Preset poses and sequences:** Triggers built-in gestures like open hand, fist, pinch, and multi-frame animation routines.
+- **Electroencephalography bridge:** Connects an 8-channel or 16-channel headset to decode imagined finger movements and drive servos.
 
-## Run
+## Quick start
 
-Install the runtime dependencies once:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Launch the GUI or terminal controller:
-
-```powershell
+```bash
+git clone https://github.com/IamOumarIbrahim/handmove.git
+cd handmove
+pip install -r requirements.txt
 python main.py --gui
-python main.py --cli
 ```
 
-Use serial UART only if you intentionally want the secondary wired transport:
+## Usage
 
-```powershell
-python main.py --gui --transport serial --port COM5
+Select the interface mode and connection transport from the main launcher.
+
+| Command or Flag | Action | Default |
+|---|---|---|
+| `python main.py --gui` | Launch the graphical interface with the 3D hand model | Interactive prompt |
+| `python main.py --cli` | Launch the menu-based terminal controller | Interactive prompt |
+| `python main.py --gui --eeg` | Open the graphical interface alongside the EEG Bridge panel | Disabled |
+| `--sim` | Enable offline simulation mode without physical hardware | ✘ |
+| `--transport <mode>` | Select connection transport (`ble` or `serial`) | `ble` |
+| `--port <port>` | Serial communications port for USB-to-TTL adapter | n/a |
+| `--baud <rate>` | Serial baud rate / Bd | `9600` |
+
+<details>
+<summary>Bluetooth LE protocol and command mapping</summary>
+
+The table below outlines the ASCII commands transmitted over the BLE UART service for each joint channel.
+
+| Channel | Servo Joint | Angle Range / deg | BLE Command |
+|---|---|---|---|
+| 1 | Thumb | 0 to 180 | `A<angle>$` |
+| 2 | Index | 0 to 180 | `B<angle>$` |
+| 3 | Middle | 0 to 180 | `C<angle>$` |
+| 4 | Ring | 0 to 180 | `D<angle>$` |
+| 5 | Pinky | 0 to 180 | `E<angle>$` |
+| 6 | Wrist and base | 0 to 180 | `F<angle>$` |
+
+Peripherals also accept ASCII commands:
+- RGB LED color: `G<r>$`, `H<g>$`, `I<b>$`, followed by `J$`
+- Fixed buzzer tone: `Z1$` (start) and `Z0$` (stop)
+
+</details>
+
+<details>
+<summary>Serial UART hardware wiring and EEG Bridge</summary>
+
+### Serial UART transport
+When using `--transport serial`, connect a dedicated USB-to-TTL adapter to the hand UART pins on the Arduino shield:
+- Adapter RXD to IO12 (hand TX)
+- Adapter TXD to IO10 (hand RX)
+- Adapter GND to shield GND
+
+Do not connect directly to the standard Arduino Uno USB programming port for command execution.
+
+### EEG Bridge setup
+Install additional dependencies to enable brain-computer interface decoders:
+
+```bash
+pip install -r requirements-eeg.txt
+python main.py --gui --eeg
 ```
 
-The serial transport uses the documented `AA 77` frame format at 9600 baud, 8N1. On that transport, the hand UART is on IO12/IO10. The Arduino Uno USB programming port is not the hand-control UART.
+The bridge supports OpenBCI via BrainFlow, Lab Streaming Layer (LSL), replay of recorded sessions, and external UDP JSON streams on port 5005.
 
-## App features
+### Windows installer
+A standalone setup package is available from the [v1.3 release](https://github.com/IamOumarIbrahim/handmove/releases/download/v1.3/HANDMOVE-Setup-v1.3.exe). To rebuild the installer, run `installer/build-release.ps1` using Inno Setup.
 
-- Six channel sliders, spinboxes, and nudge controls.
-- Preset poses and motion sequences.
-- RGB LED control and the app's fixed buzzer tone.
-- Optional calibration trims, limits, and simulated mode.
+</details>
 
-The Hiwonder uHand UNO app-control source and command format are documented in the official uHand UNO secondary-development guide.
+## License
 
-
-## 3D hand view
-
-The GUI's centre pane shows a 3D model of the uHand UNO (right hand) on its base, tower, wrist servo, Arduino and battery box. It follows every slider, preset and sequence, eases between poses at roughly LFD-01 servo speed, and briefly highlights the finger whose control you move.
-
-- Left-drag orbits, right-drag pans, the mouse wheel zooms, and a double-click resets the camera.
-- The Iso, Back, Palm, Side and Top buttons jump to preset views.
-- The 2D/3D switch in the pane's title bar brings back the original schematic. The GUI also falls back to 2D on its own if `numpy`, `PyOpenGL` or `pyopengltk` is missing or OpenGL cannot start.
-
-The model lives in `hand_model/`. `kinematics.py` holds the dimensions and the servo-to-joint mapping (180 degrees open, 0 degrees closed, wrist 90 degrees centred), `scene.py` builds the parts, and `gl_view.py` renders them. Hiwonder publishes no CAD for this hand, so the dimensions are estimates from the published specs (hand 165 x 90 mm, LFD-01 servos) and the official assembly renders. Adjust `FINGERS` and the palm constants in `kinematics.py` to match measurements of your hand.
-
-## EEG control
-
-`python main.py --gui --eeg` opens the EEG Bridge next to the GUI so an 8 or 16 electrode EEG headset (OpenBCI via BrainFlow, any LSL device, or replayed recordings) can drive the hand. Install `requirements-eeg.txt` first. See [docs/EEG_BRIDGE.md](docs/EEG_BRIDGE.md).
-
-## Windows download
-
-[Download the HANDMOVE v1.3 setup](https://github.com/IamOumarIbrahim/handmove/releases/download/v1.3/HANDMOVE-Setup-v1.3.exe).
-
-The setup downloads the v1.3 repository archive from GitHub and extracts the source files to the selected folder. It does not install Python or the project dependencies; follow the Run instructions above to start HANDMOVE.
-
-To rebuild the setup, install [Inno Setup](https://jrsoftware.org/isdl.php), then run `installer/build-release.ps1` from PowerShell.
+Released under the [MIT License](LICENSE).
