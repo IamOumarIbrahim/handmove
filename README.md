@@ -12,11 +12,11 @@
 
 ## What it does
 
-- **Wireless Bluetooth control:** Scans and connects to the Hiwonder Bluetooth Low Energy (BLE) generic attribute (GATT) service without extra wiring.
-- **Interactive 3D visualization:** Displays an OpenGL hand model that mirrors joint angles in real time with easing and camera controls.
-- **Dual desktop interfaces:** Provides both an interactive graphical user interface (GUI) and a menu-driven terminal interface.
-- **Preset poses and sequences:** Triggers built-in gestures like open hand, fist, pinch, and multi-frame animation routines.
-- **Electroencephalography bridge:** Connects an 8-channel or 16-channel headset to decode imagined finger movements and drive servos.
+- **Bluetooth control:** Connects wirelessly to the robotic hand.
+- **3D visualization:** Renders real-time joint movements in OpenGL.
+- **Dual interfaces:** Supports both graphical and terminal modes.
+- **Preset poses:** Triggers built-in gestures and animation sequences.
+- **EEG bridge:** Decodes headset signals to control finger servos.
 
 ## Quick start
 
